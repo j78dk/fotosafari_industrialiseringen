@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotosafari i den gamle by</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a school task on a phone, clear and a little proud
+   IDEA an old Copenhagen tram line sign: brick-red plate, white stops, one line through the city
+   PICTURE the route line with five stops, live: done stops fill, current stop rings
+   COLOUR brick red ground band, white page, soot ink, gas-lamp yellow for the current stop
+   TYPE Big Shoulders Display (industrial signage) + Atkinson Hyperlegible (easy reading)
+   LAYOUT phone first: red band with title + line, then one post at a time in a calm column; same column centred on laptop */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141110);--ink:light-dark(#1b1614,#f3eeeb);--soft:light-dark(#5b514d,#bdb2ad);--brick:light-dark(#a3301c,#8a2716);--brick-ink:#fff;--lamp:#f5c518;--panel:light-dark(#f6f1ee,#1f1a18);--line:light-dark(#e2d8d3,#3a3230);--ok:light-dark(#2f6b3a,#7fc28b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--brick);color:var(--brick-ink);padding:22px max(16px,5vw) 18px}
+.wrap{max-width:680px;margin:0 auto}
+h1,h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,9vw,50px)}
+.sub{margin:6px 0 0;font-size:16px;opacity:.92}
+.line{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:22px 0 4px;padding:0;list-style:none}
+.line::before{content:"";position:absolute;left:8.33%;right:8.33%;top:21px;height:6px;background:#fff;border-radius:3px;opacity:.9}
+.line li{position:relative;text-align:center}
+.stop{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0 2px;min-height:44px}
+.dot{width:48px;height:48px;border-radius:50%;background:var(--brick);border:6px solid #fff;display:grid;place-items:center;font:800 20px "Big Shoulders Display",Impact,sans-serif;color:#fff;transition:transform .2s}
+.stop.done .dot{background:#fff;color:var(--brick)}
+.stop[aria-current=step] .dot{background:var(--lamp);color:#1b1614;border-color:var(--lamp);box-shadow:0 0 0 4px #fff;transform:scale(1.06)}
+.lbl{font-size:13px;line-height:1.2;max-width:8em}
+.stop:focus-visible{outline:3px solid var(--lamp);outline-offset:4px;border-radius:8px}
+main{padding:22px max(16px,5vw) 40px}
+.kicker{font-size:15px;color:var(--soft);margin:0 0 4px}
+h2{font-size:clamp(32px,8vw,42px);margin-bottom:6px}
+h3{font-size:17px;margin:22px 0 6px;display:flex;align-items:center;gap:10px}
+h3 .tag{background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 10px;font-size:15px}
+p{margin:0 0 12px;max-width:65ch}
+.map{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--brick);color:var(--ink);border-radius:999px;text-decoration:none;font-weight:700;font-size:15px;margin:4px 0 6px}
+.map svg{width:18px;height:18px;fill:var(--brick)}
+.q{margin:0 0 14px}
+.q label{display:block;font-weight:700;margin-bottom:6px}
+textarea,input[type=text]{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:76px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--brick)}
+.photo{background:var(--panel);border-left:6px solid var(--lamp);border-radius:10px;padding:14px 16px;margin-top:8px}
+.photo p{margin-bottom:10px}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}
+.check input{width:26px;height:26px;accent-color:var(--brick)}
+.nav{display:flex;gap:10px;margin-top:26px}
+.btn{flex:1;min-height:52px;border-radius:12px;border:2px solid var(--brick);background:var(--bg);color:var(--ink);font:700 17px inherit;font-family:inherit;cursor:pointer}
+.btn.main{background:var(--brick);color:#fff}
+.btn:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.btn[hidden]{display:none}
+ol.steps{padding-left:22px;margin:0 0 12px}
+ol.steps li{margin-bottom:4px}
+.meet{display:flex;gap:14px;align-items:center;background:var(--panel);border-radius:12px;padding:14px 16px;margin:16px 0}
+.meet b{font:800 34px "Big Shoulders Display",Impact,sans-serif;color:var(--brick);white-space:nowrap}
+.field{margin:14px 0}
+.field label{display:block;font-weight:700;margin-bottom:6px}
+details{border-top:2px solid var(--line);margin-top:30px;padding-top:12px}
+summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details ul{padding-left:20px;margin:6px 0 0}
+details li{margin-bottom:6px}
+a{color:var(--brick)}
+:root[data-theme=dark] a,:root:not([data-theme=light]) a{color:light-dark(#a3301c,#ff9b85)}
+pre{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:12px;font:14px/1.45 ui-monospace,monospace;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+.status{font-weight:700;color:var(--ok);min-height:1.5em;margin-top:8px}
+.prog{font-size:15px;color:var(--soft);margin-top:4px}
+@media(max-width:420px){.dot{width:40px;height:40px;border-width:5px;font-size:17px}.line::before{top:17px;height:5px}.lbl{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.dot{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Fotosafari: Industrialiseringen</h1>
+    <p class="sub">Fem poster i den gamle by. Læs, søg og fotografér.</p>
+    <ol class="line" id="line" aria-label="Ruten"></ol>
+  </div>
+</header>
+<main>
+  <div class="wrap" id="view" aria-live="polite"></div>
+  <div class="wrap">
+    <details>
+      <summary>Søgetips</summary>
+      <ul>
+        <li>Skriv korte søgeord, fx "København indbyggertal 1900" i stedet for et helt spørgsmål.</li>
+        <li>Gode steder at søge: <a href="https://lex.dk">lex.dk</a>, <a href="https://arbejdermuseet.dk">arbejdermuseet.dk</a>, Wikipedia og Københavns Museums hjemmeside.</li>
+        <li>Gamle fotos: <a href="https://kbhbilleder.dk">kbhbilleder.dk</a> er Københavns Stadsarkivs billedarkiv. Søg på stedets navn.</li>
+        <li>Tjek svaret: Find samme tal eller årstal på mindst to forskellige hjemmesider.</li>
+      </ul>
+    </details>
+  </div>
+</main>
+<script>
+{
+const POSTS=[
+ {short:"Rådhus­pladsen",title:"Rådhuspladsen: Her stod byporten",place:"Rådhuspladsen, København",
+  read:["Hvor I står nu, lå engang Vesterport, en af byens fire porte. Indtil 1852 var det forbudt at bygge huse uden for voldene, fordi København var en fæstning. I 1850 boede omkring 130.000 mennesker klemt sammen inde i byen.","Da forbuddet blev ophævet, voksede nye kvarterer som Vesterbro og Nørrebro hurtigt frem. Byportene blev revet ned i 1856-58, og voldene blev senere til parker. Det store rådhus blev bygget her og stod færdigt i 1905. Det skulle vise, at København nu var en moderne storby."],
+  qs:["Hvor mange mennesker boede der i København omkring år 1900?","Hvad hedder arkitekten, der tegnede Rådhuset?"],
+  photo:"Tag et billede af Rådhuset, hvor I får det hele med. Find bagefter et gammelt foto af Rådhuspladsen på kbhbilleder.dk, og prøv at tage jeres billede fra samme vinkel."},
+ {short:"Brolægger­stræde",title:"Brolæggerstræde: Hvor Carlsberg begyndte",place:"Brolæggerstræde 5, København",
+  read:["Gå hen til nummer 5. Her lå brygger J.C. Jacobsens bryggergård. I 1838 eksperimenterede han her i kælderen med en ny slags øl, det såkaldte undergærede øl eller \"bajer\". Det blev så populært, at han senere byggede et stort bryggeri uden for byen og kaldte det Carlsberg efter sin søn Carl. Det er et typisk eksempel på industrialiseringen: Fra lille håndværk i en baggård til stor fabrik.","Gaden fortæller også, hvor trangt man boede. I nabohuset, nummer 4, boede der 16 mennesker i 1906. En arbejder boede i kælderen med sin kone og tre små børn."],
+  qs:["Hvilket år grundlagde J.C. Jacobsen Carlsberg i Valby?","Hvorfor tror I, at han flyttede bryggeriet ud af byen? Find mindst én grund."],
+  photo:"Tag et billede, der viser, hvor smal gaden er. Tag også et billede af porten eller skiltet ved nummer 5."},
+ {short:"Pisse­renden",title:"Larsbjørnsstræde: \"Pisserenden\"",place:"Larsbjørnsstræde, København",
+  read:["Kvarteret omkring Larsbjørnsstræde, Studiestræde og Vestergade blev kaldt \"Pisserenden\". Navnet siger lidt om, hvordan der lugtede. Det var et af byens fattigste kvarterer. Familier boede i små lejligheder fra kælder til kvist, og både sidehuse og baghuse var fyldt med mennesker.","Der var ikke toilet eller bad i lejlighederne. I år 1900 var der omkring 30.000 gårdtoiletter (das) i København, og mange familier delte dem. Snavs og dårligt vand gjorde, at sygdomme spredte sig hurtigt."],
+  qs:["Hvilken sygdom ramte København i 1853, og hvor mange døde cirka?","Hvad er et \"retirade\" eller et \"das\"?"],
+  photo:"Find en port ind til en baggård eller en smal passage, og fotografér den. Gå kun ind, hvis porten står åben, og der ikke er skiltet med \"privat\". Prøv at tage et billede, der får stedet til at se mørkt og trangt ud."},
+ {short:"Ørsteds­parken",title:"Ørstedsparken: Voldene og videnskaben",place:"Ørstedsparken, København",
+  read:["Parken her er bygget på de gamle volde. Søen er en rest af voldgraven, og bakkerne er de gamle forsvarsværker. Da byen ikke længere skulle forsvares, blev voldene omdannet til parker. Det gav de mange mennesker i byen frisk luft og grønne områder.","Parken er opkaldt efter H.C. Ørsted. I 1820 opdagede han elektromagnetismen, altså at elektricitet og magnetisme hænger sammen. Det er grundlaget for elmotorer og generatorer. Han grundlagde også en skole for ingeniører, fordi de nye fabrikker havde brug for folk, der forstod teknik."],
+  qs:["Hvad hed den skole, Ørsted grundlagde i 1829, og hvad hedder den i dag?","Nævn to ting i jeres hverdag, der virker på grund af elektromagnetisme."],
+  photo:"Find statuen af Ørsted, og tag et billede af den. Tag også et billede, der viser, at parken engang var en vold, fx bakkerne eller søen."},
+ {short:"Arbejder­museet",title:"Arbejdermuseet: Arbejderne slår sig sammen",place:"Arbejdermuseet, Rømersgade 22, København",
+  read:["Arbejdet på fabrikkerne var hårdt. Mange arbejdede mere end ti timer om dagen, seks dage om ugen, og også børn arbejdede. Lejlighederne var små, og lønnen var lav. Arbejderne begyndte derfor at slå sig sammen i fagforeninger og i et parti, Socialdemokratiet.","I 1879 byggede de deres eget forsamlingshus her i Rømersgade. Det er det ældste af sin slags i Europa. Her holdt de møder, fester og kampe for bedre forhold. I dag er huset Arbejdermuseet. I skal ikke ind på museet, kun se huset udefra."],
+  qs:["Hvilket år blev Socialdemokratiet grundlagt?","Hvornår fik danske arbejdere 8-timers arbejdsdag?"],
+  photo:"Tag et billede af facaden, hvor husets navn og årstallet kan ses. Bonusopgave: Find et årstal fra 1800-tallet på en anden bygning på jeres vej, og fotografér det."}
+];
+const KEY="fotosafari-kbh-v1";
+let S={group:"",a:{},p:{}};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const done=i=>!!S.p[i]&&POSTS[i].qs.every((_,j)=>(S.a[i+"-"+j]||"").trim());
+const pin='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
+const line=document.getElementById("line"),view=document.getElementById("view");
+
+function current(){const h=location.hash.replace("#","");if(h==="send")return 5;const m=h.match(/^post-(\d)$/);return m&&+m[1]>=1&&+m[1]<=5?+m[1]-1:-1}
+function go(h){location.hash=h;window.scrollTo(0,0)}
+
+function drawLine(){
+  const c=current();
+  const items=POSTS.map((p,i)=>`<li><button class="stop${done(i)?" done":""}" data-go="post-${i+1}"${c===i?' aria-current="step"':""}><span class="dot">${i+1}</span><span class="lbl">${p.short}</span></button></li>`);
+  items.push(`<li><button class="stop" data-go="send"${c===5?' aria-current="step"':""}><span class="dot">✓</span><span class="lbl">Send svar</span></button></li>`);
+  line.innerHTML=items.join("");
+}
+
+function intro(){
+  const n=POSTS.filter((_,i)=>done(i)).length;
+  return `<p class="kicker">Start her</p><h2>Sådan gør I</h2>
+  <p>I midten af 1800-tallet begyndte industrialiseringen i Danmark. Der kom fabrikker, dampmaskiner og jernbaner, og tusindvis af mennesker flyttede fra landet ind til byen for at få arbejde. København var dengang en lille by inde bag tykke volde, og den blev hurtigt alt for fyldt.</p>
+  <p>I dag skal I på fotosafari og finde spor efter den tid. Ved hver post skal I:</p>
+  <ol class="steps"><li><b>Læse</b> den korte tekst højt for hinanden.</li><li><b>Søge</b> svar på de to spørgsmål. Brug mobilen og søgetippene nederst.</li><li><b>Fotografere</b> det, opgaven beder om.</li></ol>
+  <div class="field"><label for="group">Gruppens navne</label><input type="text" id="group" value="${esc(S.group)}" placeholder="Fx Ali, Freja og Mads" autocomplete="off"></div>
+  <div class="meet"><b>13:00</b><span>Vi mødes igen på Rådhuspladsen. Bliv sammen i gruppen, og pas på i trafikken.</span></div>
+  ${n?`<p class="prog">I har klaret ${n} af 5 poster.</p>`:""}
+  <div class="nav"><button class="btn main" data-go="post-1">${n?"Fortsæt":"Start ved post 1"}</button></div>`;
+}
+
+function post(i){
+  const p=POSTS[i],map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.place);
+  return `<p class="kicker">Post ${i+1} af 5</p><h2>${p.title}</h2>
+  <a class="map" href="${map}" target="_blank" rel="noopener">${pin}Vis på kort</a>
+  <h3><span class="tag">Læs</span></h3>${p.read.map(t=>`<p>${t}</p>`).join("")}
+  <h3><span class="tag">Søg</span></h3>
+  ${p.qs.map((q,j)=>`<div class="q"><label for="a-${i}-${j}">${j+1}. ${q}</label><textarea id="a-${i}-${j}" data-a="${i}-${j}" placeholder="Skriv jeres svar">${esc(S.a[i+"-"+j]||"")}</textarea></div>`).join("")}
+  <h3><span class="tag">Foto</span></h3>
+  <div class="photo"><p>${p.photo}</p><label class="check"><input type="checkbox" id="p-${i}" data-p="${i}"${S.p[i]?" checked":""}> Vi har taget billedet</label></div>
+  <div class="nav"><button class="btn" data-go="${i?"post-"+i:""}">Tilbage</button><button class="btn main" data-go="${i<4?"post-"+(i+2):"send"}">${i<4?"Næste post":"Til aflevering"}</button></div>`;
+}
+
+function summary(){
+  const L=["Fotosafari: Industrialiseringen","Gruppe: "+(S.group.trim()||"(skriv jeres navne på forsiden)"),""];
+  POSTS.forEach((p,i)=>{L.push("Post "+(i+1)+": "+p.title);p.qs.forEach((q,j)=>{L.push(q);L.push("Svar: "+((S.a[i+"-"+j]||"").trim()||"-"))});L.push("Billede taget: "+(S.p[i]?"ja":"nej"),"")});
+  return L.join("\n");
+}
+
+function send(){
+  const n=POSTS.filter((_,i)=>done(i)).length;
+  return `<p class="kicker">Aflevering</p><h2>Send jeres svar</h2>
+  <p>I har klaret ${n} af 5 poster. Tryk på knappen for at kopiere alle svar. Sæt dem ind i en besked til læreren, og send jeres billeder med.</p>
+  <pre id="sum">${esc(summary())}</pre>
+  <div class="nav"><button class="btn main" id="copy">Kopiér svarene</button></div>
+  <p class="status" id="st" role="status"></p>
+  <div class="nav"><button class="btn" data-go="post-5">Tilbage til post 5</button></div>`;
+}
+
+function render(){
+  const c=current();
+  view.innerHTML=c<0?intro():c===5?send():post(c);
+  drawLine();
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-go]");
+  if(b){e.preventDefault();go(b.dataset.go);return}
+  if(e.target.id==="copy"){
+    const st=document.getElementById("st"),t=summary();
+    try{navigator.clipboard.writeText(t).then(()=>{st.textContent="Kopieret. Sæt teksten ind i en besked til læreren."},()=>{st.textContent="Kunne ikke kopiere. Markér teksten ovenfor, og kopiér den selv."})}
+    catch(err){st.textContent="Kunne ikke kopiere. Markér teksten ovenfor, og kopiér den selv."}
+  }
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.id==="group"){S.group=t.value;save();return}
+  if(t.dataset.a){S.a[t.dataset.a]=t.value;save();drawLine()}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.p!==undefined){S.p[t.dataset.p]=t.checked;save();drawLine()}
+});
+window.addEventListener("hashchange",render);
+render();
+}
+</script>
+</body>
+</html>
