@@ -42,7 +42,7 @@ p{margin:0 0 12px;max-width:65ch}
 .map svg{width:18px;height:18px;fill:var(--brick)}
 .q{margin:0 0 14px}
 .q label{display:block;font-weight:700;margin-bottom:6px}
-textarea,input[type=text]{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea,input[type=text]{width:100%;font-family:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
 textarea{min-height:76px;resize:vertical}
 textarea:focus,input:focus{outline:none;border-color:var(--brick)}
 .photo{background:var(--panel);border-left:6px solid var(--lamp);border-radius:10px;padding:14px 16px;margin-top:8px}
@@ -50,14 +50,14 @@ textarea:focus,input:focus{outline:none;border-color:var(--brick)}
 .check{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700;cursor:pointer}
 .check input{width:26px;height:26px;accent-color:var(--brick)}
 .nav{display:flex;gap:10px;margin-top:26px}
-.btn{flex:1;min-height:52px;border-radius:12px;border:2px solid var(--brick);background:var(--bg);color:var(--ink);font:700 17px inherit;font-family:inherit;cursor:pointer}
+.btn{flex:1;min-height:52px;border-radius:12px;border:2px solid var(--brick);background:var(--bg);color:var(--ink);font-family:inherit;font-size:17px;font-weight:700;cursor:pointer}
 .btn.main{background:var(--brick);color:#fff}
 .btn:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .btn[hidden]{display:none}
 ol.steps{padding-left:22px;margin:0 0 12px}
 ol.steps li{margin-bottom:4px}
 .meet{display:flex;gap:14px;align-items:center;background:var(--panel);border-radius:12px;padding:14px 16px;margin:16px 0}
-.meet b{font:800 34px "Big Shoulders Display",Impact,sans-serif;color:var(--brick);white-space:nowrap}
+.meet b{flex:none;font:800 34px "Big Shoulders Display",Impact,sans-serif;color:var(--brick);white-space:nowrap}
 .field{margin:14px 0}
 .field label{display:block;font-weight:700;margin-bottom:6px}
 details{border-top:2px solid var(--line);margin-top:30px;padding-top:12px}
@@ -127,17 +127,17 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const done=i=>!!S.p[i]&&POSTS[i].qs.every((_,j)=>(S.a[i+"-"+j]||"").trim());
 const pin='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>';
 const line=document.getElementById("line"),view=document.getElementById("view");
-
+ 
 function current(){const h=location.hash.replace("#","");if(h==="send")return 5;const m=h.match(/^post-(\d)$/);return m&&+m[1]>=1&&+m[1]<=5?+m[1]-1:-1}
 function go(h){location.hash=h;window.scrollTo(0,0)}
-
+ 
 function drawLine(){
   const c=current();
   const items=POSTS.map((p,i)=>`<li><button class="stop${done(i)?" done":""}" data-go="post-${i+1}"${c===i?' aria-current="step"':""}><span class="dot">${i+1}</span><span class="lbl">${p.short}</span></button></li>`);
   items.push(`<li><button class="stop" data-go="send"${c===5?' aria-current="step"':""}><span class="dot">✓</span><span class="lbl">Send svar</span></button></li>`);
   line.innerHTML=items.join("");
 }
-
+ 
 function intro(){
   const n=POSTS.filter((_,i)=>done(i)).length;
   return `<p class="kicker">Start her</p><h2>Sådan gør I</h2>
@@ -149,7 +149,7 @@ function intro(){
   ${n?`<p class="prog">I har klaret ${n} af 5 poster.</p>`:""}
   <div class="nav"><button class="btn main" data-go="post-1">${n?"Fortsæt":"Start ved post 1"}</button></div>`;
 }
-
+ 
 function post(i){
   const p=POSTS[i],map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.place);
   return `<p class="kicker">Post ${i+1} af 5</p><h2>${p.title}</h2>
@@ -161,13 +161,13 @@ function post(i){
   <div class="photo"><p>${p.photo}</p><label class="check"><input type="checkbox" id="p-${i}" data-p="${i}"${S.p[i]?" checked":""}> Vi har taget billedet</label></div>
   <div class="nav"><button class="btn" data-go="${i?"post-"+i:""}">Tilbage</button><button class="btn main" data-go="${i<4?"post-"+(i+2):"send"}">${i<4?"Næste post":"Til aflevering"}</button></div>`;
 }
-
+ 
 function summary(){
   const L=["Fotosafari: Industrialiseringen","Gruppe: "+(S.group.trim()||"(skriv jeres navne på forsiden)"),""];
   POSTS.forEach((p,i)=>{L.push("Post "+(i+1)+": "+p.title);p.qs.forEach((q,j)=>{L.push(q);L.push("Svar: "+((S.a[i+"-"+j]||"").trim()||"-"))});L.push("Billede taget: "+(S.p[i]?"ja":"nej"),"")});
   return L.join("\n");
 }
-
+ 
 function send(){
   const n=POSTS.filter((_,i)=>done(i)).length;
   return `<p class="kicker">Aflevering</p><h2>Send jeres svar</h2>
@@ -177,13 +177,13 @@ function send(){
   <p class="status" id="st" role="status"></p>
   <div class="nav"><button class="btn" data-go="post-5">Tilbage til post 5</button></div>`;
 }
-
+ 
 function render(){
   const c=current();
   view.innerHTML=c<0?intro():c===5?send():post(c);
   drawLine();
 }
-
+ 
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-go]");
   if(b){e.preventDefault();go(b.dataset.go);return}
@@ -208,3 +208,4 @@ render();
 </script>
 </body>
 </html>
+ 
