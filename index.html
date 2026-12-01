@@ -2,6 +2,16 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
+<!-- ============================================================
+     RET HER: Tidspunkt og sted, hvor eleverne skal mødes igen.
+     Skriv mellem anførselstegnene, fx "13:30" og "Rådhuspladsen".
+     ============================================================ -->
+<script>
+var MOEDE = {
+  tid:  "13:00",
+  sted: "Rådhuspladsen"
+};
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fotosafari i den gamle by</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,6 +32,10 @@ body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible
 .wrap{max-width:680px;margin:0 auto}
 h1,h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
 h1{font-size:clamp(36px,9vw,50px)}
+.home{color:inherit;text-decoration:none}
+.home:focus-visible{outline:3px solid var(--lamp);outline-offset:4px;border-radius:6px}
+.homebtn{margin-top:10px;background:none;border:2px solid rgba(255,255,255,.8);color:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.homebtn[hidden]{display:none}
 .sub{margin:6px 0 0;font-size:16px;opacity:.92}
 .line{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:22px 0 4px;padding:0;list-style:none}
 .line::before{content:"";position:absolute;left:8.33%;right:8.33%;top:21px;height:6px;background:#fff;border-radius:3px;opacity:.9}
@@ -76,8 +90,9 @@ pre{white-space:pre-wrap;background:var(--panel);border-radius:10px;padding:12px
 <body>
 <header class="top">
   <div class="wrap">
-    <h1>Fotosafari: Industrialiseringen</h1>
+    <h1><a class="home" href="#" data-go="">Fotosafari: Industrialiseringen</a></h1>
     <p class="sub">Fem poster i den gamle by. Læs, søg og fotografér.</p>
+    <button class="homebtn" id="homebtn" data-go="">Til forsiden</button>
     <ol class="line" id="line" aria-label="Ruten"></ol>
   </div>
 </header>
@@ -119,6 +134,7 @@ const POSTS=[
   qs:["Hvilket år blev Socialdemokratiet grundlagt?","Hvornår fik danske arbejdere 8-timers arbejdsdag?"],
   photo:"Tag et billede af facaden, hvor husets navn og årstallet kan ses. Bonusopgave: Find et årstal fra 1800-tallet på en anden bygning på jeres vej, og fotografér det."}
 ];
+const M=Object.assign({tid:"13:00",sted:"Rådhuspladsen"},typeof MOEDE==="object"&&MOEDE?MOEDE:{});
 const KEY="fotosafari-kbh-v1";
 let S={group:"",a:{},p:{}};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
@@ -145,7 +161,7 @@ function intro(){
   <p>I dag skal I på fotosafari og finde spor efter den tid. Ved hver post skal I:</p>
   <ol class="steps"><li><b>Læse</b> den korte tekst højt for hinanden.</li><li><b>Søge</b> svar på de to spørgsmål. Brug mobilen og søgetippene nederst.</li><li><b>Fotografere</b> det, opgaven beder om.</li></ol>
   <div class="field"><label for="group">Gruppens navne</label><input type="text" id="group" value="${esc(S.group)}" placeholder="Fx Ali, Freja og Mads" autocomplete="off"></div>
-  <div class="meet"><b>13:00</b><span>Vi mødes igen på Rådhuspladsen. Bliv sammen i gruppen, og pas på i trafikken.</span></div>
+  <div class="meet"><b>${esc(M.tid)}</b><span>Vi mødes igen ved ${esc(M.sted)}. Bliv sammen i gruppen, og pas på i trafikken.</span></div>
   ${n?`<p class="prog">I har klaret ${n} af 5 poster.</p>`:""}
   <div class="nav"><button class="btn main" data-go="post-1">${n?"Fortsæt":"Start ved post 1"}</button></div>`;
 }
@@ -171,10 +187,12 @@ function summary(){
 function send(){
   const n=POSTS.filter((_,i)=>done(i)).length;
   return `<p class="kicker">Aflevering</p><h2>Send jeres svar</h2>
-  <p>I har klaret ${n} af 5 poster. Tryk på knappen for at kopiere alle svar. Sæt dem ind i en besked til læreren, og send jeres billeder med.</p>
+  <p>I har klaret ${n} af 5 poster. Tjek jeres navne, og tryk så på knappen for at kopiere alle svar. Sæt dem ind i en besked til læreren, og send jeres billeder med.</p>
+  <div class="field"><label for="group">Gruppens navne</label><input type="text" id="group" value="${esc(S.group)}" placeholder="Fx Ali, Freja og Mads" autocomplete="off"></div>
   <pre id="sum">${esc(summary())}</pre>
   <div class="nav"><button class="btn main" id="copy">Kopiér svarene</button></div>
   <p class="status" id="st" role="status"></p>
+  <div class="meet"><b>${esc(M.tid)}</b><span>Husk: Vi mødes ved ${esc(M.sted)}.</span></div>
   <div class="nav"><button class="btn" data-go="post-5">Tilbage til post 5</button></div>`;
 }
  
@@ -182,6 +200,7 @@ function render(){
   const c=current();
   view.innerHTML=c<0?intro():c===5?send():post(c);
   drawLine();
+  document.getElementById("homebtn").hidden=c<0;
 }
  
 document.addEventListener("click",e=>{
@@ -195,7 +214,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{
   const t=e.target;
-  if(t.id==="group"){S.group=t.value;save();return}
+  if(t.id==="group"){S.group=t.value;save();const sm=document.getElementById("sum");if(sm)sm.textContent=summary();return}
   if(t.dataset.a){S.a[t.dataset.a]=t.value;save();drawLine()}
 });
 document.addEventListener("change",e=>{
